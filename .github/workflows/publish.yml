@@ -57,6 +57,7 @@ jobs:
           files: |
             ${{ matrix.loader }}/versions/${{ matrix.version }}/build/libs/*.jar
           loaders: ${{ join(matrix.supported_loaders, ' ') }}
+          environment: client
           game-versions: |
             >=${{ steps.gradle-properties.outputs.MIN_MINECRAFT_VERSION }} <=${{ steps.gradle-properties.outputs.MINECRAFT_VERSION }}
           version: ${{ steps.gradle-properties.outputs.MOD_VERSION }}-${{ matrix.version }}-${{ matrix.loader }}
