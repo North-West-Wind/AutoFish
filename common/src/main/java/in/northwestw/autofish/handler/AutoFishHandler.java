@@ -17,6 +17,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 //import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+//? if >=26.3 {
+import net.minecraft.util.Prediction;
+//? }
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.FishingRodItem;
@@ -203,7 +206,7 @@ public class AutoFishHandler {
     }
 
     private static void checkItem(Player player) {
-        if (!itemsBeforeFished.isEmpty()) {
+        if (Config.allFilters && !itemsBeforeFished.isEmpty()) {
             //? if >=1.21.11 {
             List<ItemStack> items = player.getInventory().getNonEquipmentItems();
             //? } elif >=1.17.1 {
@@ -243,7 +246,11 @@ public class AutoFishHandler {
         if (dropCd != 10 && dropCd != 0) return;
         Item item = shouldDrop.get(0);
         if (dropCd == 10) {
-            ((LocalPlayer) player).drop(false);
+            //? if >=26.3 {
+            Minecraft.getInstance().gameMode.dropItem((LocalPlayer) player, false);
+            //? } else {
+            /*((LocalPlayer) player).drop(false);
+            *///? }
             shouldDrop.remove(item);
             return;
         }

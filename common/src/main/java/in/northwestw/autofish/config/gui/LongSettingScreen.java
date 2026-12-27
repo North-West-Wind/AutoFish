@@ -4,8 +4,8 @@ import in.northwestw.autofish.AutoFish;
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
  //?} elif >=1.20.1 {
-//import net.minecraft.client.gui.GuiGraphics;
-//? } else
+/*import net.minecraft.client.gui.GuiGraphics;
+*///? } else
 //import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -89,13 +89,19 @@ public class LongSettingScreen extends Screen {
     }
 
     @Override
-    //? if >=26.1 {
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    //? if >=26.4 {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        graphics.centeredText(this.font, this.title, this.width / 2, 20, -1);
+        this.editBox.extractRenderState(graphics);
+    }
+    //? } elif >=26.1 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         graphics.centeredText(this.font, this.title, this.width / 2, 20, -1);
         this.editBox.extractRenderState(graphics, mouseX, mouseY, partialTicks);
     }
-    //? } elif >=1.20.1 {
+    *///? } elif >=1.20.1 {
     /*public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);

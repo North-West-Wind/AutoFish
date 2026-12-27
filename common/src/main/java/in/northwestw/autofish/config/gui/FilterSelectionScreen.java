@@ -6,8 +6,8 @@ import in.northwestw.autofish.config.Config;
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} elif >=1.20.1 {
-//import net.minecraft.client.gui.GuiGraphics;
-//? } else
+/*import net.minecraft.client.gui.GuiGraphics;
+*///? } else
 //import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -49,8 +49,8 @@ public class FilterSelectionScreen extends Screen {
             //? if >=1.21.1 {
             BuiltInRegistries.ITEM.getOptional(Identifier.parse(string))
             //? } elif >=1.19.4 {
-            //BuiltInRegistries.ITEM.getOptional(new Identifier(string))
-            //? } else
+            /*BuiltInRegistries.ITEM.getOptional(new Identifier(string))
+            *///? } else
             //Optional.of(Registry.ITEM.get(new Identifier(string)))
     ).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toList()));
     private int page, maxPage = (int) Math.ceil(original.size() / 300.0), max = 300;
@@ -97,8 +97,8 @@ public class FilterSelectionScreen extends Screen {
             //? if >=1.21.11 {
             List<HolderSet.Named<Item>> itemTags = BuiltInRegistries.ITEM.getTags().filter(tag -> tags.stream().anyMatch(t -> tag.key().location().getPath().contains(t))).toList();
              //? } elif >=1.19.4 {
-            //List<HolderSet.Named<Item>> itemTags = BuiltInRegistries.ITEM.getTags().map(Pair::getSecond).filter(tag -> tags.stream().anyMatch(t -> tag.key().location().getPath().contains(t))).toList();
-            //? } elif >=1.18.2 {
+            /*List<HolderSet.Named<Item>> itemTags = BuiltInRegistries.ITEM.getTags().map(Pair::getSecond).filter(tag -> tags.stream().anyMatch(t -> tag.key().location().getPath().contains(t))).toList();
+            *///? } elif >=1.18.2 {
             /*List<HolderSet.Named<Item>> itemTags = Registry.ITEM.getTags().map(Pair::getSecond).filter(tag -> tags.stream().anyMatch(t -> tag.key().location().getPath().contains(t))).toList();
             *///? } else {
             /*List<Tag<Item>> itemTags = ItemTags.getAllTags().getAllTags().entrySet().stream()
@@ -144,9 +144,14 @@ public class FilterSelectionScreen extends Screen {
         });
         Button done = ScreenHelper.makeButton(this.width / 2 + 3, 60, 72, 20, AutoFish.getTranslatableComponent("gui.filterselection.cancel"), button -> ScreenHelper.showScreen(parent));
         previous = ScreenHelper.makeButton(this.width / 2 - 100, 60, 20, 20, AutoFish.getLiteralComponent("<"), button -> { if (page > 0) page--; });
-        previous.visible = false;
         next = ScreenHelper.makeButton(this.width / 2 + 80, 60, 20, 20, AutoFish.getLiteralComponent(">"), button -> { if (page < maxPage - 1) page++; });
+        //? if >=26.4 {
+        previous.setVisible(false);
+        next.setVisible(false);
+        //? } else {
+        /*previous.visible = false;
         next.visible = false;
+        *///? }
         //? if <=1.16.5 {
         /*this.children.add(search);
         addButton(add);
@@ -163,11 +168,15 @@ public class FilterSelectionScreen extends Screen {
     }
 
     @Override
-    //? if >=26.1 {
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    //? if >=26.4 {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        graphics.centeredText(this.font, this.title, this.width / 2, 20, -1);
+    //? } elif >=26.1 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         graphics.centeredText(this.font, this.title, this.width / 2, 20, -1);
-    //?} elif >=1.20.1 {
+    *///?} elif >=1.20.1 {
     /*public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
@@ -209,20 +218,23 @@ public class FilterSelectionScreen extends Screen {
                     //? if >=26.1 {
                     graphics.item(stack, x, y);
                     //? } elif >=1.20.1 {
-                    //graphics.renderItem(stack, x, y);
-                    //? } elif >=1.19.4 {
-                    //itemRenderer.renderGuiItem(poseStack, stack, x, y);
-                    //? } else
+                    /*graphics.renderItem(stack, x, y);
+                    *///? } elif >=1.19.4 {
+                    /*itemRenderer.renderGuiItem(poseStack, stack, x, y);
+                    *///? } else
                     //itemRenderer.renderGuiItem(stack, x, y);
                     if (!clickProcessed && isMouseInRange(clickX, clickY, x, y, x+16, y+16)) {
                         if (selected.contains(item)) selected.remove(item);
                         else selected.add(item);
                         clickProcessed = true;
                     }
-                    //? if >=1.20.1 {
+                    //? if >=26.4 {
                     if (selected.contains(item)) graphics.fillGradient(x - 2, y - 2, x + 18, y + 18, 0xFF00FF00, 0xFF00FF00);
+                    else if (isMouseInRange(graphics.mouseX(), graphics.mouseY(), x, y,x + 16, y + 16)) graphics.fillGradient(x - 2, y - 2, x + 18, y + 18, 0xFFC0C0C0, 0xFFC0C0C0);
+                    //? } elif >=1.20.1 {
+                    /*if (selected.contains(item)) graphics.fillGradient(x - 2, y - 2, x + 18, y + 18, 0xFF00FF00, 0xFF00FF00);
                     else if (isMouseInRange(mouseX, mouseY, x, y,x + 16, y + 16)) graphics.fillGradient(x - 2, y - 2, x + 18, y + 18, 0xFFC0C0C0, 0xFFC0C0C0);
-                    //? } else {
+                    *///? } else {
                     /*if (selected.contains(item)) fillGradient(poseStack, x - 2, y - 2, x + 18, y + 18, 0xFF00FF00, 0xFF00FF00);
                     else if (isMouseInRange(mouseX, mouseY, x, y,x + 16, y + 16)) fillGradient(poseStack, x - 2, y - 2, x + 18, y + 18, 0xFFC0C0C0, 0xFFC0C0C0);
                     *///? }
@@ -230,19 +242,21 @@ public class FilterSelectionScreen extends Screen {
                     //? if >=26.1 {
                     graphics.item(stack, x, y);
                     //? } elif >=1.20.1 {
-                    //graphics.renderItem(stack, x, y);
-                    //? } elif >=1.19.4 {
-                    //itemRenderer.renderGuiItem(poseStack, stack, x, y);
-                    //? } else
+                    /*graphics.renderItem(stack, x, y);
+                    *///? } elif >=1.19.4 {
+                    /*itemRenderer.renderGuiItem(poseStack, stack, x, y);
+                    *///? } else
                     //itemRenderer.renderGuiItem(stack, x, y);
                 }
             }
         }
-        //? if >=26.1 {
-        search.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        //?} elif >=1.20.1 {
-        //search.render(graphics, mouseX, mouseY, partialTicks);
-        //? } else
+        //? if >=26.4 {
+        search.extractRenderState(graphics);
+        //? } elif >=26.1 {
+        /*search.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        *///?} elif >=1.20.1 {
+        /*search.render(graphics, mouseX, mouseY, partialTicks);
+        *///? } else
         //search.render(poseStack, mouseX, mouseY, partialTicks);
     }
 
@@ -307,8 +321,13 @@ public class FilterSelectionScreen extends Screen {
     public void tick() {
         //search.tick();
         super.tick();
-        previous.visible = page >= 1;
+        //? if >=26.4 {
+        previous.setVisible(page >= 1);
+        next.setVisible(page < maxPage - 1);
+        //? } else {
+        /*previous.visible = page >= 1;
         next.visible = page < maxPage - 1;
+        *///? }
     }
 
     @Override
